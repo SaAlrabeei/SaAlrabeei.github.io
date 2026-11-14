@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salah Alrabeei, PhD</title>
+<meta name="description" content="Salah Alrabeei, PhD. Computational scientist in Bergen, Norway: CFD and technical safety, machine learning, numerical modelling and simulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a sea-chart. Cold paper, deep-water ink, one teal for structure,
+   one warm "sea-surface-temperature" tone used only for emphasis. Mono labels read
+   like chart annotations. The hero carries a live schooling simulation. */
+:root {
+  --bg: #F2F5F6;
+  --surface: #FFFFFF;
+  --ink: #0D2230;
+  --muted: #566B78;
+  --line: #D3DDE2;
+  --accent: #0A7286;
+  --accent-soft: #DCEEF1;
+  --warm: #D2491F;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --wrap: 1120px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #081620;
+    --surface: #0F222E;
+    --ink: #E4EDF1;
+    --muted: #93A8B4;
+    --line: #213846;
+    --accent: #55C5D3;
+    --accent-soft: #12333D;
+    --warm: #FF8B5E;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #081620;
+  --surface: #0F222E;
+  --ink: #E4EDF1;
+  --muted: #93A8B4;
+  --line: #213846;
+  --accent: #55C5D3;
+  --accent-soft: #12333D;
+  --warm: #FF8B5E;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+}
+img, canvas { max-width: 100%; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--warm); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.08; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 20px; }
+.mono { font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+
+/* Nav */
+.nav {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.nav-in { display: flex; align-items: center; gap: 16px; height: 58px; }
+.brand { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand span { color: var(--accent); }
+.nav-links { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a {
+  font-size: 0.9rem; font-weight: 500; color: var(--muted); text-decoration: none;
+  padding: 6px 10px; border-radius: 6px; white-space: nowrap;
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.on { color: var(--ink); background: var(--accent-soft); }
+.theme-btn {
+  flex: none; width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  cursor: pointer; display: grid; place-items: center;
+}
+.theme-btn:hover { border-color: var(--accent); }
+.theme-btn svg { width: 18px; height: 18px; }
+
+/* Hero */
+.hero { padding: 56px 0 40px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 44px; align-items: center; }
+.hero h1 { font-size: clamp(2.7rem, 7vw, 5rem); font-weight: 800; letter-spacing: -0.03em; margin: 14px 0 6px; }
+.hero h1 small { display: block; font-size: 0.3em; letter-spacing: 0; font-weight: 600; color: var(--accent); margin-top: 14px; line-height: 1.3; }
+.lede { font-size: 1.14rem; max-width: 34em; margin-top: 18px; color: var(--ink); }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 600 0.95rem var(--font-body); text-decoration: none; cursor: pointer;
+  padding: 11px 18px; border-radius: 8px; border: 1px solid var(--ink);
+  background: var(--ink); color: var(--bg);
+}
+.btn:hover { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
+
+.sim {
+  position: relative; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface); overflow: hidden;
+}
+.sim canvas { display: block; width: 100%; height: 380px; touch-action: pan-y; cursor: crosshair; }
+.sim-tag { position: absolute; top: 12px; left: 14px; pointer-events: none; }
+.sim-tag b { color: var(--warm); font-weight: 500; }
+.sim-coord { position: absolute; top: 12px; right: 14px; pointer-events: none; }
+.sim-cap { border-top: 1px solid var(--line); padding: 12px 14px; font-size: 0.86rem; color: var(--muted); display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.sim-cap code { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink); }
+.sim-ctl { display: flex; gap: 6px; }
+.chip {
+  font: 500 0.8rem var(--font-body); padding: 5px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer;
+}
+.chip:hover { border-color: var(--accent); color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+/* Facts strip */
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); margin-top: 44px; }
+.fact { padding: 20px 22px; border-left: 1px solid var(--line); }
+.fact:first-child { border-left: 0; }
+.fact strong { display: block; font-family: var(--font-display); font-size: 2.1rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.fact span { display: block; margin-top: 8px; font-size: 0.9rem; color: var(--muted); line-height: 1.4; }
+
+/* Sections */
+section { padding: 64px 0 0; scroll-margin-top: 60px; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 28px; }
+.sec-head h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 800; letter-spacing: -0.02em; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.about { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; }
+.about p + p { margin-top: 14px; }
+.about-text { max-width: 40em; }
+.side-list { display: grid; gap: 14px; align-content: start; }
+.side-list li { border-left: 2px solid var(--accent); padding-left: 14px; }
+.side-list b { display: block; font-weight: 600; }
+.side-list span { color: var(--muted); font-size: 0.93rem; }
+
+/* Skills */
+.skills { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; }
+.tabs { display: flex; flex-direction: column; gap: 4px; }
+.tab {
+  text-align: left; font: 500 0.97rem var(--font-body); color: var(--muted);
+  padding: 11px 14px; border-radius: 8px; border: 1px solid transparent; background: none; cursor: pointer;
+}
+.tab:hover { color: var(--ink); border-color: var(--line); }
+.tab[aria-selected="true"] { background: var(--surface); border-color: var(--line); color: var(--ink); box-shadow: inset 3px 0 0 var(--accent); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 26px; }
+.panel h3 { font-size: 1.3rem; font-weight: 600; }
+.panel > p { color: var(--muted); margin-top: 8px; max-width: 46em; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.tag { font-size: 0.86rem; padding: 5px 11px; border-radius: 6px; background: var(--accent-soft); color: var(--ink); }
+.tag.core { background: var(--ink); color: var(--bg); }
+
+/* Timeline */
+.tl { display: grid; gap: 14px; }
+.job { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.job summary { list-style: none; cursor: pointer; padding: 22px 24px; display: grid; grid-template-columns: 150px minmax(0, 1fr) 24px; gap: 18px; align-items: start; }
+.job summary::-webkit-details-marker { display: none; }
+.job .when { padding-top: 5px; }
+.job h3 { font-size: 1.25rem; font-weight: 600; }
+.job .org { color: var(--muted); margin-top: 4px; font-size: 0.97rem; }
+.job .plus { width: 24px; height: 24px; color: var(--accent); transition: transform .2s; margin-top: 3px; }
+.job[open] .plus { transform: rotate(45deg); }
+.job-body { padding: 0 24px 24px 192px; }
+.job-body li { position: relative; padding-left: 18px; margin-top: 10px; max-width: 44em; }
+.job-body li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 8px; height: 1.5px; background: var(--warm); }
+.job-body li b { font-weight: 600; }
+
+/* Cards */
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, transform .15s; }
+.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.card h3 { font-size: 1.12rem; font-weight: 600; line-height: 1.25; }
+.card p { font-size: 0.95rem; color: var(--muted); }
+.card .result { color: var(--ink); font-size: 0.93rem; border-top: 1px dashed var(--line); padding-top: 10px; margin-top: auto; }
+.card .result b { color: var(--warm); font-weight: 600; }
+.card .kw { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); line-height: 1.5; }
+.card a { font-size: 0.9rem; font-weight: 500; }
+[hidden] { display: none !important; }
+
+/* Publications */
+.pubs { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.pub { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 16px; padding: 16px 22px; border-top: 1px solid var(--line); align-items: baseline; }
+.pub:first-child { border-top: 0; }
+.pub .yr { font-family: var(--font-mono); font-size: 0.9rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.pub .t { font-weight: 500; line-height: 1.4; }
+.pub .a { font-size: 0.9rem; color: var(--muted); margin-top: 3px; }
+.pub .a i { color: var(--ink); font-style: normal; }
+.pub .kind { font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.note { margin-top: 14px; font-size: 0.93rem; color: var(--muted); }
+
+/* Education */
+.edu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.two { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+.box h3 { font-size: 1.12rem; font-weight: 600; margin: 6px 0 4px; line-height: 1.25; }
+.box h4 { font: 600 1rem var(--font-body); margin: 0 0 12px; }
+.box p { color: var(--muted); font-size: 0.95rem; }
+.rows li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 0.95rem; }
+.rows li:first-child { border-top: 0; padding-top: 0; }
+.rows span:last-child { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Contact */
+.contact { margin-top: 64px; background: var(--ink); color: var(--bg); border-radius: 18px; padding: 44px 36px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: center; scroll-margin-top: 70px; }
+.contact h2 { font-size: clamp(1.8rem, 4.4vw, 2.8rem); font-weight: 800; letter-spacing: -0.02em; }
+.contact p { margin-top: 12px; opacity: 0.8; max-width: 32em; }
+.c-rows { display: grid; gap: 12px; }
+.c-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--bg) 25%, transparent); }
+.c-row .mono { color: var(--bg); opacity: 0.6; display: block; }
+.c-row a { color: var(--bg); font-weight: 500; overflow-wrap: anywhere; }
+.c-row button { font: 500 0.82rem var(--font-body); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--bg); background: transparent; color: var(--bg); cursor: pointer; }
+.c-row button:hover { background: var(--bg); color: var(--ink); }
+footer { padding: 28px 0 40px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .hero-grid, .about, .skills, .contact, .two { grid-template-columns: minmax(0, 1fr); }
+  .grid, .edu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tabs { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+  .tab { white-space: nowrap; }
+  .tab[aria-selected="true"] { box-shadow: inset 0 -3px 0 var(--accent); }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fact:nth-child(3) { border-left: 0; }
+  .fact:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .job summary { grid-template-columns: minmax(0, 1fr) 24px; }
+  .job .when { grid-column: 1 / -1; padding: 0; }
+  .job-body { padding-left: 24px; }
+}
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .hero { padding-top: 32px; }
+  .grid, .edu { grid-template-columns: minmax(0, 1fr); }
+  .sim canvas { height: 280px; }
+  .sim-coord { display: none; }
+  .pub { grid-template-columns: 48px minmax(0, 1fr); padding: 14px 16px; }
+  .pub .kind { grid-column: 2; justify-self: start; }
+  .contact { padding: 30px 20px; }
+  section { padding-top: 48px; }
+  .nav-links a { padding: 6px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .card, .job .plus { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" data-go="top">Salah Alrabeei<span>.</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#about" data-go="about">About</a>
+      <a href="#expertise" data-go="expertise">Expertise</a>
+      <a href="#experience" data-go="experience">Experience</a>
+      <a href="#projects" data-go="projects">Projects</a>
+      <a href="#publications" data-go="publications">Publications</a>
+      <a href="#education" data-go="education">Education</a>
+      <a href="#contact" data-go="contact">Contact</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch between light and dark theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+
+    <div class="hero">
+      <div class="hero-grid">
+        <div>
+          <p class="mono">Bergen, Norway · 60.39°N 5.32°E</p>
+          <h1>Salah Alrabeei, PhD<small>Computational scientist: CFD and technical safety, machine learning, numerical modelling</small></h1>
+          <p class="lede">I build models of things that move: gas clouds through offshore modules, fish schools across the Barents Sea, heat and stress through materials. Then I turn the results into decisions that engineers and executives can act on.</p>
+          <div class="cta">
+            <a class="btn" href="#projects" data-go="projects">See my projects</a>
+            <a class="btn ghost" href="#contact" data-go="contact">Get in touch</a>
+          </div>
+        </div>
+
+        <figure class="sim" style="margin:0">
+          <canvas id="sim" aria-label="Live simulation of a fish school moving through an ocean current field"></canvas>
+          <span class="sim-tag mono"><b>●</b> Live model</span>
+          <span class="sim-coord mono">Individual-based · <span id="simN">140</span> agents</span>
+          <figcaption class="sim-cap">
+            <span>A schooling model from my PhD, running in your browser. Move your pointer or finger to steer the school.</span>
+            <span class="sim-ctl">
+              <button class="chip" type="button" id="simCur" aria-pressed="true">Current</button>
+              <button class="chip" type="button" id="simScatter">Scatter</button>
+            </span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="facts">
+        <div class="fact"><strong>3+</strong><span>years of industrial CFD and risk consulting at Gexcon</span></div>
+        <div class="fact"><strong>6</strong><span>years of PhD research at HVL and the Institute of Marine Research</span></div>
+        <div class="fact"><strong>11</strong><span>research publications in numerical methods, ML and ecology</span></div>
+        <div class="fact"><strong>3</strong><span>languages: Arabic, English and Norwegian</span></div>
+      </div>
+    </div>
+
+    <section id="about">
+      <div class="sec-head"><h2>About</h2><span class="mono">Profile</span></div>
+      <div class="about">
+        <div class="about-text">
+          <p>I am a computational scientist with a PhD in Computational Modelling and Simulation from Western Norway University of Applied Sciences (HVL) and an MSc in Computational Mathematics from KFUPM.</p>
+          <p>From 2022 to 2026 I worked at Gexcon AS in Bergen as a technical safety and risk analyst. I ran 3D CFD consequence studies in FLACS and quantitative risk assessments for oil and gas, hydrogen, LNG and offshore clients, managed projects from tender to delivery, and presented results to engineering and executive audiences.</p>
+          <p>My PhD, done with the Institute of Marine Research, combined individual-based models, neural networks and ocean data to explain how Barents Sea capelin find their spawning grounds. Underneath both lines of work is the same toolkit: PDE solvers written from first principles, machine learning that respects the physics, and Python to automate everything around them.</p>
+        </div>
+        <ul class="side-list">
+          <li><b>Physics first</b><span>Finite element, finite volume and finite difference solvers implemented from the equations up.</span></li>
+          <li><b>Data where physics runs out</b><span>Neural networks, clustering and Bayesian methods on sparse, uneven survey data.</span></li>
+          <li><b>Results people can use</b><span>Technical reports and presentations for specialists and non-specialists alike.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="expertise">
+      <div class="sec-head"><h2>Expertise</h2><span class="mono">Select an area</span></div>
+      <div class="skills">
+        <div class="tabs" role="tablist" aria-label="Areas of expertise" id="tabs"></div>
+        <div class="panel" role="tabpanel" id="panel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="experience">
+      <div class="sec-head"><h2>Experience</h2><span class="mono">Select a role for details</span></div>
+      <div class="tl">
+        <details class="job" open>
+          <summary>
+            <span class="mono when">Dec 2022 – Feb 2026</span>
+            <div><h3>Technical Safety &amp; Risk Analyst, CFD Consequence Modeller</h3><p class="org">Gexcon AS · Bergen, Norway</p></div>
+            <svg class="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          </summary>
+          <ul class="job-body">
+            <li><b>CFD consequence modelling.</b> 3D FLACS and OpenFOAM studies of gas dispersion, explosion overpressure, fire and ventilation for oil and gas, hydrogen, LNG and offshore clients.</li>
+            <li><b>Quantitative risk assessment.</b> QRAs for onshore and offshore facilities with EFFECTS and RiskCurves (LSIR, IRPA, FN curves). ALARP mitigation strategies reduced LSIR footprints by up to 20%.</li>
+            <li><b>Hazard dimensioning and design loads.</b> Exceedance-based design loads, passive fire protection specifications and gas detection layout optimisation for Norwegian Continental Shelf and international projects.</li>
+            <li><b>Automation.</b> Python tools for HPC pre- and post-processing that cut project turnaround time and made systematic parametric studies practical.</li>
+            <li><b>Project and client management.</b> Full project lifecycle from tender and scoping to delivery, with teams of up to 10 people. Primary technical contact for international energy clients.</li>
+          </ul>
+        </details>
+
+        <details class="job">
+          <summary>
+            <span class="mono when">2018 – 2024</span>
+            <div><h3>PhD Research Fellow, Computational Modelling &amp; Simulation</h3><p class="org">Western Norway University of Applied Sciences (HVL) &amp; Institute of Marine Research (IMR) · Bergen</p></div>
+            <svg class="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          </summary>
+          <ul class="job-body">
+            <li><b>Individual-based modelling.</b> Built a Lagrangian model of capelin spawning migration in which each fish is steered by neural networks trained with a genetic algorithm, driven by ocean temperature, current and salinity fields.</li>
+            <li><b>Machine learning on sparse data.</b> Clustering, Bayesian methods and spatio-temporal statistical models to reconstruct spawning grounds and predict fish distribution from survey observations.</li>
+            <li><b>Numerical solvers.</b> Finite element and finite volume schemes for advection-diffusion, porous-media flow and linear elasticity in Python, MATLAB and C++, including Schwarz domain decomposition.</li>
+            <li><b>Large-scale simulation.</b> Parallel schooling simulations with adaptive Voronoi domain partitioning and load balancing.</li>
+            <li><b>Physics-AI integration.</b> Physics-informed neural networks and surrogate models for fast, physically consistent prediction.</li>
+          </ul>
+        </details>
+
+        <details class="job">
+          <summary>
+            <span class="mono when">Sep 2011 – Feb 2013</span>
+            <div><h3>Teaching Assistant, Department of Mathematics</h3><p class="org">Thamar University · Dhamar, Yemen</p></div>
+            <svg class="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          </summary>
+          <ul class="job-body">
+            <li>Delivered lectures and tutorials in applied mathematics, numerical methods, statistics and programming to engineering undergraduates.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="sec-head"><h2>Projects</h2><div class="filters" id="projFilters" role="group" aria-label="Filter projects"></div></div>
+      <div class="grid" id="projGrid"></div>
+    </section>
+
+    <section id="publications">
+      <div class="sec-head"><h2>Publications</h2><div class="filters" id="pubFilters" role="group" aria-label="Filter publications"></div></div>
+      <div class="pubs" id="pubList"></div>
+      <p class="note">Citations and full texts are on <a href="https://scholar.google.com/citations?user=kBdmgOoAAAAJ" target="_blank" rel="noopener">Google Scholar</a>.</p>
+    </section>
+
+    <section id="education">
+      <div class="sec-head"><h2>Education &amp; training</h2><span class="mono">Degrees, courses, languages</span></div>
+      <div class="edu">
+        <div class="box"><span class="mono">2024 · PhD</span><h3>Computational Modelling &amp; Simulation</h3><p>Western Norway University of Applied Sciences (HVL), Bergen. Fish migration and collective behaviour, machine learning, HPC and hybrid AI-physics models.</p></div>
+        <div class="box"><span class="mono">2017 · MSc</span><h3>Computational Mathematics</h3><p>King Fahd University of Petroleum &amp; Minerals (KFUPM), Saudi Arabia. Finite element methods and optimisation. Thesis on pricing options under regime switching with jumps.</p></div>
+        <div class="box"><span class="mono">2011 · BSc</span><h3>Mathematics &amp; Statistics</h3><p>Thamar University, Yemen. Thesis on weighted residual methods for Fredholm integro-differential equations.</p></div>
+      </div>
+      <div class="two">
+        <div class="box">
+          <h4>Training &amp; certifications</h4>
+          <ul class="rows">
+            <li><span>Combustion Physics: turbulence, RANS, ignition, wave propagation · University of Bergen</span><span>2025</span></li>
+            <li><span>FLACS CFD Specialist &amp; Hydrogen Safety · Gexcon</span><span>2022–26</span></li>
+            <li><span>EFFECTS &amp; RiskCurves QRA · Gexcon</span><span>2022–26</span></li>
+            <li><span>Continuous Optimization &amp; Machine Learning · SINTEF</span><span>2022</span></li>
+            <li><span>AI in Computational Biotechnology &amp; Medicine (deep learning, CNNs) · Digital Life Norway</span><span>2022</span></li>
+            <li><span>Explainable Algorithms &amp; Hidden Physics Models · SINTEF</span><span>2021</span></li>
+            <li><span>Modelling Living Systems · Digital Life Norway / NTNU</span><span>2018</span></li>
+          </ul>
+        </div>
+        <div class="box">
+          <h4>Languages</h4>
+          <ul class="rows">
+            <li><span>Arabic</span><span>Native</span></li>
+            <li><span>English</span><span>Fluent (C1)</span></li>
+            <li><span>Norwegian</span><span>B1, improving</span></li>
+          </ul>
+          <p style="margin-top:16px">References from industry and academia are available on request.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="contact" id="contact">
+      <div>
+        <h2>Let's talk about your modelling problem.</h2>
+        <p>I am based in Bergen and happy to discuss roles in CFD and technical safety, data science and machine learning, or numerical simulation.</p>
+      </div>
+      <div class="c-rows">
+        <div class="c-row">
+          <span><span class="mono">Email</span><a href="mailto:salah.arrabyee@gmail.com">salah.arrabyee@gmail.com</a></span>
+          <button type="button" id="copyBtn">Copy</button>
+        </div>
+        <div class="c-row">
+          <span><span class="mono">LinkedIn</span><a href="https://www.linkedin.com/in/arrabyee" target="_blank" rel="noopener">linkedin.com/in/arrabyee</a></span>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span class="mono">© <span id="yr">2026</span> Salah Alrabeei</span>
+      <span class="mono">Bergen, Norway</span>
+    </footer>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var root = document.documentElement;
+  var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+
+  /* ---------- Content ---------- */
+  var SKILLS = [
+    { name: "CFD & technical safety",
+      text: "Consequence modelling of releases, dispersion, explosions and fires in complex 3D geometries, and the risk assessments built on top of it.",
+      core: ["FLACS", "OpenFOAM", "EFFECTS", "RiskCurves", "QRA"],
+      more: ["ANSYS Fluent", "DNV Phast", "Shell FRED", "Gas dispersion", "Explosion overpressure", "Fire and ventilation", "Turbulence modelling (RANS)", "LSIR, IRPA, FN curves", "ALARP demonstration", "Hazard dimensioning", "Gas detection layout", "HAZID / HAZOP participation", "Hydrogen and LNG safety"] },
+    { name: "Machine learning & data",
+      text: "Models that learn from sparse, multisource data, with attention to what the data can and cannot support.",
+      core: ["PyTorch", "scikit-learn", "Physics-informed neural networks", "Spatio-temporal statistics"],
+      more: ["Surrogate models", "Evolutionary neural networks", "Self-organising maps", "k-means and fuzzy c-means", "Bayesian methods", "Uncertainty quantification", "Explainability (SHAP, LIME)", "pandas", "xarray", "SQL", "Power BI (familiar)", "Copernicus / CMEMS ocean data", "ROMS and NEMO outputs"] },
+    { name: "Numerical methods",
+      text: "PDE solvers derived and implemented from first principles, for fluid flow, transport, solid mechanics and finance.",
+      core: ["Finite element method", "Finite volume method", "Finite difference method", "Domain decomposition"],
+      more: ["Schwarz methods", "Advection-diffusion", "Porous-media flow (Darcy-Forchheimer)", "Linear elasticity", "Heat transfer", "PIDEs for option pricing", "L-stable Padé schemes", "CG, GMRES, BiCGSTAB", "Newton-Raphson, BFGS, SQP", "ABAQUS", "ANSYS"] },
+    { name: "Modelling & optimisation",
+      text: "From equations and assumptions to a calibrated, validated model of a population, a process or an environment.",
+      core: ["Individual- and agent-based models", "System dynamics", "Genetic algorithms", "Linear and mixed-integer programming"],
+      more: ["Lagrangian particle tracking", "Collective behaviour", "Calibration and validation", "Sensitivity analysis", "QP and convex optimisation", "SDDP", "Simulated annealing, PSO, DE", "Reinforcement learning", "Game theory", "GAMS", "Gurobi"] },
+    { name: "Programming & HPC",
+      text: "Scientific code that runs unattended on clusters and produces results other people can reuse.",
+      core: ["Python", "MATLAB", "C++"],
+      more: ["C# / .NET", "R", "SQL", "Linux / Bash", "HPC batch systems", "Parallel simulation", "Pipeline automation", "Git"] },
+    { name: "Delivery & communication",
+      text: "Carrying technical work through to a client decision.",
+      core: ["Project management", "Technical reporting", "Client presentations"],
+      more: ["Tender and scoping", "Budget tracking", "Teams of up to 10", "Executive briefings", "Scientific writing", "University teaching"] }
+  ];
+
+  var PROJECTS = [
+    { cat: "ml", title: "Learning how capelin find their spawning grounds",
+      text: "An adaptive individual-based model of the Barents Sea capelin spawning migration. Each fish is steered by neural networks trained with a genetic algorithm on sea temperature, currents and salinity.",
+      result: "Reproduced the 2019 migration and <b>outperformed three classical movement models</b> in fish reaching the spawning coast.",
+      kw: "36,000 agents · 1/12° grid · ANN + GA · Copernicus data",
+      link: ["Paper, 2025", "https://doi.org/10.1007/s11160-025-09997-w"] },
+    { cat: "cfd", title: "3D consequence modelling for energy facilities",
+      text: "FLACS and OpenFOAM studies of gas release, dispersion, explosion and fire across subsea and topside geometries for oil and gas, hydrogen and LNG clients at Gexcon.",
+      result: "Delivered design loads, fire protection specifications and gas detection layouts to international clients.",
+      kw: "FLACS · OpenFOAM · RANS · Design loads" },
+    { cat: "cfd", title: "Quantitative risk assessment and ALARP studies",
+      text: "QRAs for onshore and offshore facilities with EFFECTS and RiskCurves, producing location-specific and individual risk and FN curves, then testing mitigation options.",
+      result: "Mitigation strategies <b>reduced LSIR footprints by up to 20%</b>.",
+      kw: "EFFECTS · RiskCurves · LSIR · IRPA · FN curves" },
+    { cat: "hpc", title: "Fast schooling simulation with Voronoi partitioning",
+      text: "A load-balancing domain decomposition for agent-based simulation. Fuzzy c-means clusters the school, and Voronoi cells built from the cluster centres become the subdomains.",
+      result: "10,000 fish simulated about <b>5× faster</b> than without partitioning and 2.8× faster than a regular grid.",
+      kw: "Fuzzy c-means · Voronoi tessellation · Load balancing",
+      link: ["Preprint, 2023", "https://arxiv.org/abs/2311.02471"] },
+    { cat: "ml", title: "Reconstructing 27 years of capelin spawning sites",
+      text: "With egg and larval surveys discontinued, I combined winter survey and fishing logbook data, and used self-organising maps and k-means to infer where and when capelin spawned from 1994 to 2020.",
+      result: "Validated against ten years of direct observations, and revealed a westward extension of spawning areas.",
+      kw: "SOM · k-means · Voronoi-weighted centroids",
+      link: ["Paper, 2021", "https://doi.org/10.1016/j.fishres.2021.106117"] },
+    { cat: "hpc", title: "Python automation for HPC simulation pipelines",
+      text: "Tools that set up CFD runs and process their output on the cluster automatically, including sensitivity studies and uncertainty quantification.",
+      result: "Shorter project turnaround across the consultancy team, and parametric studies that were not practical by hand.",
+      kw: "Python · Linux / Bash · HPC batch systems" },
+    { cat: "ml", title: "Physics-informed neural networks and surrogates",
+      text: "Ongoing work on neural networks constrained by the governing equations, aimed at predicting system and material response in a fraction of the time a full simulation takes.",
+      result: "Research direction: fast, physically consistent prediction alongside conventional solvers.",
+      kw: "PINNs · PyTorch · Surrogate modelling" },
+    { cat: "ml", title: "Predicting where capelin will be",
+      text: "Dynamic spatio-temporal zero-inflated Poisson models of capelin distribution in the Barents Sea, developed with statisticians in Japan and Norway.",
+      result: "Published in the Japanese Journal of Statistics and Data Science.",
+      kw: "Spatio-temporal statistics · Zero-inflated counts" },
+    { cat: "num", title: "Domain decomposition for finite elements",
+      text: "An additive average Schwarz method with an adaptive coarse space for Morley finite elements, plus a two-level finite element method for Darcy-Forchheimer flow in porous media.",
+      result: "Published in Springer Lecture Notes in Computer Science (PPAM).",
+      kw: "Schwarz methods · Morley FE · Porous-media flow" },
+    { cat: "num", title: "Option pricing under regime switching with jumps",
+      text: "Numerical schemes for the coupled partial integro-differential equations that price American and European options when markets switch between states and prices jump.",
+      result: "Two journal papers, including Computers &amp; Mathematics with Applications.",
+      kw: "PIDE systems · L-stable Padé · Finite differences" },
+    { cat: "num", title: "Elastic deformation and reservoir flow solvers",
+      text: "Finite element solvers written from scratch: 3D stress and strain in elastic materials, stationary diffusion with Crouzeix-Raviart elements, and the five-spot problem in heterogeneous porous media.",
+      result: "Complete solvers with meshing, assembly and error analysis in the energy norm.",
+      kw: "FEM · Linear elasticity · Darcy flow" },
+    { cat: "hpc", title: "Backward tracking of fish larvae",
+      text: "Lagrangian particle tracking run backwards in time through ocean model fields to locate where drifting capelin larvae came from, combined with unsupervised learning.",
+      result: "Simulations run on the open-source Parcels platform with the Institute of Marine Research.",
+      kw: "Particle tracking · Advection-diffusion · Parcels" }
+  ];
+  var CATS = [["all", "All"], ["cfd", "CFD & safety"], ["ml", "ML & data"], ["num", "Numerical methods"], ["hpc", "Simulation & HPC"]];
+
+  var PUBS = [
+    [2025, "j", "A machine learning framework for modeling Barents Sea capelin spawning migration", "<i>Alrabeei, S.</i>, Rahman, T., Subbey, S.", "Reviews in Fish Biology and Fisheries, 35, 2155–2173", "https://doi.org/10.1007/s11160-025-09997-w"],
+    [2024, "c", "Data analysis predicting accelerated melting of the Greenland ice sheet", "Birnir, B., Barbaro, A.B.T., <i>Alrabeei, S.</i>, et al.", "International Geostatistics Congress", ""],
+    [2023, "j", "Dynamic spatio-temporal zero-inflated Poisson models for predicting capelin distribution in the Barents Sea", "Sugasawa, S., Nakagawa, T., Solvang, H.K., Subbey, S., <i>Alrabeei, S.</i>", "Japanese Journal of Statistics and Data Science", ""],
+    [2023, "p", "Efficient large-scale simulation of fish schooling behavior using Voronoi tessellations and fuzzy clustering", "<i>Alrabeei, S.</i>, Subbey, S., Rahman, T.", "arXiv:2311.02471", "https://arxiv.org/abs/2311.02471"],
+    [2023, "p", "Tracking capelin spawning migration: integrating environmental data and individual-based modeling", "<i>Alrabeei, S.</i>, Rahman, T., Subbey, S.", "arXiv", ""],
+    [2023, "p", "Efficient CPU-optimized parameter estimation for modeling fish schooling behavior", "<i>Alrabeei, S.</i>, Subbey, S.", "arXiv", ""],
+    [2021, "j", "Spatial and temporal patterns of capelin (Mallotus villosus) spawning sites in the Barents Sea", "<i>Alrabeei, S.</i>, Subbey, S., Gundersen, S., Gjøsæter, H.", "Fisheries Research, 244, 106117", "https://doi.org/10.1016/j.fishres.2021.106117"],
+    [2020, "c", "Additive average Schwarz with adaptive coarse space for Morley FE", "<i>Alrabeei, S.</i>, Jokar, M., Marcinkowski, L.", "PPAM 2019, Lecture Notes in Computer Science 12044, Springer", ""],
+    [2020, "j", "Pricing European options under jump diffusion models with fast L-stable Padé scheme", "<i>Alrabeei, S.</i>, Yousuf, M.", "International Journal of Mathematics and Computer Science", ""],
+    [2019, "j", "Two-level finite element method for the Darcy-Forchheimer model", "<i>Alrabeei, S.</i>, Fairag, F.", "KFUPM", ""],
+    [2018, "j", "Solving complex PIDE systems for pricing American option under multi-state regime switching jump-diffusion model", "Yousuf, M., Khaliq, A.Q.M., <i>Alrabeei, S.</i>", "Computers &amp; Mathematics with Applications, 75(8), 2989–3001", ""]
+  ];
+  var KINDS = { j: "Journal", c: "Conference", p: "Preprint" };
+
+  /* ---------- Expertise tabs ---------- */
+  var tabs = $("tabs"), panel = $("panel");
+  function showSkill(i) {
+    var s = SKILLS[i];
+    Array.prototype.forEach.call(tabs.children, function (b, k) {
+      b.setAttribute("aria-selected", k === i ? "true" : "false");
+      b.tabIndex = k === i ? 0 : -1;
+    });
+    panel.innerHTML = "<h3>" + esc(s.name) + "</h3><p>" + esc(s.text) + "</p><div class=\"tags\">" +
+      s.core.map(function (t) { return "<span class=\"tag core\">" + esc(t) + "</span>"; }).join("") +
+      s.more.map(function (t) { return "<span class=\"tag\">" + esc(t) + "</span>"; }).join("") + "</div>";
+  }
+  SKILLS.forEach(function (s, i) {
+    var b = document.createElement("button");
+    b.className = "tab"; b.type = "button"; b.setAttribute("role", "tab"); b.id = "tab-" + i;
+    b.textContent = s.name;
+    b.addEventListener("click", function () { showSkill(i); });
+    b.addEventListener("keydown", function (e) {
+      var d = (e.key === "ArrowDown" || e.key === "ArrowRight") ? 1 : (e.key === "ArrowUp" || e.key === "ArrowLeft") ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      var n = (i + d + SKILLS.length) % SKILLS.length;
+      showSkill(n); tabs.children[n].focus();
+    });
+    tabs.appendChild(b);
+  });
+  showSkill(0);
+
+  /* ---------- Filter chips ---------- */
+  function chips(host, items, onPick) {
+    items.forEach(function (it, i) {
+      var b = document.createElement("button");
+      b.className = "chip"; b.type = "button"; b.textContent = it[1];
+      b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call(host.children, function (c) { c.setAttribute("aria-pressed", c === b ? "true" : "false"); });
+        onPick(it[0]);
+      });
+      host.appendChild(b);
+    });
+  }
+
+  /* ---------- Projects ---------- */
+  var grid = $("projGrid");
+  var catName = {}; CATS.forEach(function (c) { catName[c[0]] = c[1]; });
+  grid.innerHTML = PROJECTS.map(function (p) {
+    return "<article class=\"card\" data-cat=\"" + p.cat + "\"><span class=\"mono\">" + esc(catName[p.cat]) + "</span><h3>" + esc(p.title) + "</h3><p>" + esc(p.text) + "</p>" +
+      "<p class=\"kw\">" + esc(p.kw) + "</p><p class=\"result\">" + p.result + "</p>" +
+      (p.link ? "<a href=\"" + p.link[1] + "\" target=\"_blank\" rel=\"noopener\">" + esc(p.link[0]) + " ↗</a>" : "") + "</article>";
+  }).join("");
+  chips($("projFilters"), CATS, function (cat) {
+    Array.prototype.forEach.call(grid.children, function (c) { c.hidden = cat !== "all" && c.dataset.cat !== cat; });
+  });
+
+  /* ---------- Publications ---------- */
+  var list = $("pubList");
+  list.innerHTML = PUBS.map(function (p) {
+    var title = p[5] ? "<a href=\"" + p[5] + "\" target=\"_blank\" rel=\"noopener\">" + esc(p[2]) + "</a>" : esc(p[2]);
+    return "<div class=\"pub\" data-kind=\"" + p[1] + "\"><span class=\"yr\">" + p[0] + "</span><div><div class=\"t\">" + title + "</div><div class=\"a\">" + p[3] + " · " + p[4] + "</div></div><span class=\"kind\">" + KINDS[p[1]] + "</span></div>";
+  }).join("");
+  chips($("pubFilters"), [["all", "All 11"], ["j", "Journals"], ["c", "Conferences"], ["p", "Preprints"]], function (k) {
+    Array.prototype.forEach.call(list.children, function (c) { c.hidden = k !== "all" && c.dataset.kind !== k; });
+  });
+
+  /* ---------- Navigation ---------- */
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function (a) {
+    a.addEventListener("click", function (e) {
+      var t = $(a.dataset.go);
+      if (!t) return;
+      e.preventDefault();
+      t.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
+  });
+  if ("IntersectionObserver" in window) {
+    var links = {};
+    Array.prototype.forEach.call(document.querySelectorAll(".nav-links a"), function (a) { links[a.dataset.go] = a; });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        Object.keys(links).forEach(function (k) { links[k].classList.toggle("on", k === en.target.id); });
+      });
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    Object.keys(links).forEach(function (k) { var el = $(k); if (el) io.observe(el); });
+  }
+
+  /* ---------- Theme ---------- */
+  function isDark() {
+    var t = root.getAttribute("data-theme");
+    if (t) return t === "dark";
+    return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+  try { var saved = localStorage.getItem("sa-theme"); if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved); } catch (e) {}
+  $("themeBtn").addEventListener("click", function () {
+    var next = isDark() ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("sa-theme", next); } catch (e) {}
+    readColors(); if (!running) draw();
+  });
+
+  /* ---------- Copy email ---------- */
+  $("copyBtn").addEventListener("click", function () {
+    var b = this, mail = "salah.arrabyee@gmail.com";
+    var done = function (ok) { b.textContent = ok ? "Copied" : "Select the address to copy"; setTimeout(function () { b.textContent = "Copy"; }, 2200); };
+    try { navigator.clipboard.writeText(mail).then(function () { done(true); }, function () { done(false); }); }
+    catch (e) { done(false); }
+  });
+  $("yr").textContent = new Date().getFullYear();
+
+  /* ---------- Schooling simulation ----------
+     x(t+dt) = x(t) + (F_swim + F_current) dt, where F_swim combines cohesion,
+     alignment and separation with neighbours (a Boid-type model). */
+  var cv = $("sim"), ctx = cv.getContext("2d");
+  var W = 0, H = 0, dpr = 1, fish = [], N = 140, running = false, currentOn = true, t = 0;
+  var ptr = { x: 0, y: 0, on: false };
+  var col = { ink: "#0D2230", accent: "#0A7286", warm: "#D2491F", line: "#D3DDE2" };
+
+  function readColors() {
+    var cs = getComputedStyle(root);
+    ["ink", "accent", "warm", "line"].forEach(function (k) { var v = cs.getPropertyValue("--" + k).trim(); if (v) col[k] = v; });
+  }
+  function size() {
+    var r = cv.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(200, r.width); H = Math.max(160, r.height);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function seed() {
+    N = W < 420 ? 90 : 140;
+    $("simN").textContent = N;
+    fish = [];
+    for (var i = 0; i < N; i++) {
+      var a = Math.random() * Math.PI * 2;
+      fish.push({ x: W * (0.25 + Math.random() * 0.5), y: H * (0.25 + Math.random() * 0.5), vx: Math.cos(a), vy: Math.sin(a), w: i % 9 === 0 });
+    }
+  }
+  function current(x, y) {
+    // A slow gyre plus a meandering jet, loosely like Atlantic inflow.
+    var u = 0.35 * Math.sin(y / H * 3.1 + t * 0.0004) + 0.25;
+    var v = 0.3 * Math.cos(x / W * 4.2 - t * 0.0003);
+    return [u, v];
+  }
+  function step() {
+    var R = 46, R2 = R * R, KEEP = 13;
+    for (var i = 0; i < N; i++) {
+      var f = fish[i], cx = 0, cy = 0, ax = 0, ay = 0, sx = 0, sy = 0, n = 0;
+      for (var j = 0; j < N; j++) {
+        if (j === i) continue;
+        var g = fish[j], dx = g.x - f.x, dy = g.y - f.y, d2 = dx * dx + dy * dy;
+        if (d2 > R2 || d2 === 0) continue;
+        n++; cx += dx; cy += dy; ax += g.vx; ay += g.vy;
+        if (d2 < KEEP * KEEP) { var d = Math.sqrt(d2); sx -= dx / d * (KEEP - d) / KEEP; sy -= dy / d * (KEEP - d) / KEEP; }
+      }
+      var fx = 0, fy = 0;
+      if (n) { fx += cx / n * 0.004 + (ax / n - f.vx) * 0.06 + sx * 0.5; fy += cy / n * 0.004 + (ay / n - f.vy) * 0.06 + sy * 0.5; }
+      if (ptr.on) {
+        var px = ptr.x - f.x, py = ptr.y - f.y, pd = Math.sqrt(px * px + py * py) || 1;
+        fx += px / pd * 0.07; fy += py / pd * 0.07;
+      } else {
+        fx += (W / 2 - f.x) * 0.00012; fy += (H / 2 - f.y) * 0.00025;
+      }
+      // Stay inside the frame.
+      var m = 26;
+      if (f.x < m) fx += (m - f.x) * 0.02; if (f.x > W - m) fx -= (f.x - (W - m)) * 0.02;
+      if (f.y < m) fy += (m - f.y) * 0.02; if (f.y > H - m) fy -= (f.y - (H - m)) * 0.02;
+      f.vx += fx; f.vy += fy;
+      var sp = Math.sqrt(f.vx * f.vx + f.vy * f.vy) || 1, max = 1.9, min = 0.9;
+      if (sp > max) { f.vx *= max / sp; f.vy *= max / sp; } else if (sp < min) { f.vx *= min / sp; f.vy *= min / sp; }
+    }
+    for (var k = 0; k < N; k++) {
+      var q = fish[k], c = currentOn ? current(q.x, q.y) : [0, 0];
+      q.x += q.vx + c[0] * 0.6; q.y += q.vy + c[1] * 0.6;
+    }
+    t += 16;
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // Current field, drawn like chart arrows.
+    if (currentOn) {
+      ctx.strokeStyle = col.line; ctx.lineWidth = 1;
+      for (var gx = 24; gx < W; gx += 38) for (var gy = 48; gy < H; gy += 38) {
+        var c = current(gx, gy), L = 16, x2 = gx + c[0] * L, y2 = gy + c[1] * L, a = Math.atan2(c[1], c[0]);
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(x2, y2);
+        ctx.lineTo(x2 - 4 * Math.cos(a - 0.5), y2 - 4 * Math.sin(a - 0.5));
+        ctx.moveTo(x2, y2); ctx.lineTo(x2 - 4 * Math.cos(a + 0.5), y2 - 4 * Math.sin(a + 0.5));
+        ctx.stroke();
+      }
+    }
+    for (var i = 0; i < N; i++) {
+      var f = fish[i], an = Math.atan2(f.vy, f.vx), s = f.w ? 7 : 5.5;
+      ctx.fillStyle = f.w ? col.warm : col.accent;
+      ctx.beginPath();
+      ctx.moveTo(f.x + Math.cos(an) * s, f.y + Math.sin(an) * s);
+      ctx.lineTo(f.x + Math.cos(an + 2.5) * s * 0.75, f.y + Math.sin(an + 2.5) * s * 0.75);
+      ctx.lineTo(f.x + Math.cos(an - 2.5) * s * 0.75, f.y + Math.sin(an - 2.5) * s * 0.75);
+      ctx.closePath(); ctx.fill();
+    }
+    if (ptr.on) {
+      ctx.strokeStyle = col.warm; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(ptr.x, ptr.y, 12, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+  function loop() {
+    if (!running) return;
+    step(); draw();
+    requestAnimationFrame(loop);
+  }
+  function setPtr(e) {
+    var r = cv.getBoundingClientRect();
+    ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; ptr.on = true;
+  }
+  cv.addEventListener("pointermove", setPtr);
+  cv.addEventListener("pointerdown", setPtr);
+  cv.addEventListener("pointerleave", function () { ptr.on = false; });
+  cv.addEventListener("pointercancel", function () { ptr.on = false; });
+  $("simCur").addEventListener("click", function () {
+    currentOn = !currentOn; this.setAttribute("aria-pressed", currentOn ? "true" : "false");
+    if (!running) draw();
+  });
+  $("simScatter").addEventListener("click", function () {
+    fish.forEach(function (f) {
+      var a = Math.random() * Math.PI * 2;
+      f.x = 30 + Math.random() * (W - 60); f.y = 30 + Math.random() * (H - 60); f.vx = Math.cos(a) * 1.5; f.vy = Math.sin(a) * 1.5;
+    });
+    if (!running) draw();
+  });
+  var rz;
+  window.addEventListener("resize", function () {
+    clearTimeout(rz);
+    rz = setTimeout(function () { var ow = W; size(); if (Math.abs(ow - W) > 40) seed(); if (!running) draw(); }, 150);
+  });
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var onMq = function () { readColors(); if (!running) draw(); };
+    if (mq.addEventListener) mq.addEventListener("change", onMq); else if (mq.addListener) mq.addListener(onMq);
+  }
+
+  readColors(); size(); seed();
+  // Settle the school before the first frame so the page looks complete at rest.
+  for (var w = 0; w < 160; w++) step();
+  draw();
+  if (!reduce) {
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) {
+        var vis = es[0].isIntersecting;
+        if (vis && !running) { running = true; requestAnimationFrame(loop); }
+        else if (!vis) running = false;
+      }).observe(cv);
+    } else { running = true; requestAnimationFrame(loop); }
+  }
+})();
+</script>
+</body>
+</html>
